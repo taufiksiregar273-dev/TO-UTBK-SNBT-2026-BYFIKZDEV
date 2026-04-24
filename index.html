@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Try Out UTBK 2026 - FikzDEV CBT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        /* Custom Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid transparent;
+            border-top-color: #003366;
+            border-right-color: #003366;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Animasi Intro Keren */
+        .animate-fade-up {
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .delay-100 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.6s; }
+        .delay-500 { animation-delay: 1.0s; }
+        .delay-700 { animation-delay: 1.5s; }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Gradien Text Animasi untuk FIKZDEV */
+        .gradient-text {
+            background: linear-gradient(to right, #003366, #3b82f6, #f43f5e, #003366);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% auto;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine {
+            to { background-position: 300% center; }
+        }
+
+        /* Timeline styling */
+        .timeline-line { position: absolute; left: 15px; top: 30px; bottom: 0; width: 2px; background: #e5e7eb; z-index: 0; }
+        .timeline-item { position: relative; z-index: 1; }
+        .timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: #e5e7eb; border: 2px solid white; box-shadow: 0 0 0 2px #e5e7eb; }
+        .timeline-dot.active { background: #f43f5e; box-shadow: 0 0 0 4px #ffe4e6; border: none; width: 16px; height: 16px; margin-left: -2px; }
+
+        /* CBT Options styling */
+        .option-label { transition: all 0.2s ease-in-out; }
+        .option-radio:checked + .option-label { border-color: #003366; background-color: #f0f7ff; }
+        .option-radio:checked + .option-label .option-letter { background-color: #003366; color: white; border-color: #003366; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Utility classes */
+        .bg-navy { background-color: #003366; }
+        .text-navy { color: #003366; }
+        .border-navy { border-color: #003366; }
+        .hidden-screen { display: none !important; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Audio Elements -->
+    <audio id="audio-mahasiswa" src="mahasiswa.mp3"></audio>
+    <audio id="audio-intro" src="backsoundintro.mp3" loop></audio>
+    <audio id="audio-bgm" src="backsound.mp3" loop></audio>
+
+    <!-- 0. OVERLAY START (Untuk mengatasi Autoplay Policy Browser) -->
+    <div id="screen-start" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center p-4">
+        <div class="text-center">
+            <h1 class="text-2xl font-bold text-navy mb-4">Sistem CBT UTBK 2026</h1>
+            <p class="text-slate-500 mb-8 max-w-md mx-auto">Sistem membutuhkan interaksi pertama untuk memutar audio instruksi dengan baik.</p>
+            <button onclick="startApp()" class="bg-navy text-white px-8 py-3 rounded-full font-semibold hover:bg-blue-900 transition shadow-lg">
+                Ketuk untuk Memulai Simulasi
+            </button>
+        </div>
+    </div>
+
+    <!-- 1. SCREEN LOGIN (Animasi Baru) -->
+    <div id="screen-login" class="fixed inset-0 bg-white z-40 flex flex-col items-center justify-center hidden-screen px-4 text-center">
+        <h2 class="text-xl md:text-2xl font-medium text-slate-500 mb-1 animate-fade-up delay-100">Selamat datang di website</h2>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-navy mb-2 animate-fade-up delay-300 tracking-tight">TO SNBT-UTBK 2026</h1>
+        <div class="animate-fade-up delay-500 mb-12 flex items-center justify-center space-x-2">
+            <span class="text-lg md:text-xl font-bold text-slate-400">BY</span>
+            <span class="text-2xl md:text-3xl font-black gradient-text uppercase tracking-widest">FIKZDEV</span>
+        </div>
+        
+        <div class="animate-fade-up delay-700 flex flex-col items-center">
+            <div class="spinner mb-4"></div>
+            <p class="text-slate-400 text-sm font-medium tracking-wide">Menyiapkan modul simulasi...</p>
+        </div>
+    </div>
+
+    <!-- 2. SCREEN JOURNEY -->
+    <div id="screen-journey" class="fixed inset-0 bg-white z-30 flex flex-col hidden-screen overflow-y-auto">
+        <div class="max-w-md mx-auto w-full p-6 pb-24">
+            <div class="flex items-center justify-center space-x-3 mb-6 mt-4">
+                <div class="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center text-2xl"></div>
+                <span class="bg-white border border-slate-200 px-4 py-1.5 rounded-full font-semibold text-sm shadow-sm">Yuk mulai!</span>
+            </div>
+            
+            <h2 class="text-center text-2xl font-bold text-rose-500 mb-2">Perjalanan kamu </h2>
+            <p class="text-center text-slate-500 text-sm mb-8">14 hari bisa beda banget</p>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative">
+                <div class="timeline-line"></div>
+                
+                <div class="timeline-item flex mb-8">
+                    <div class="w-8 flex justify-center mt-1"><div class="timeline-dot active"></div></div>
+                    <div class="ml-4">
+                        <p class="text-xs font-bold text-rose-500 mb-1 tracking-wider">SEKARANG</p>
+                        <h3 class="font-bold text-lg">Mulai sekarang! </h3>
+                    </div>
+                </div>
+
+                <div class="timeline-item flex mb-8">
+                    <div class="w-8 flex justify-center mt-1"><div class="timeline-dot"></div></div>
+                    <div class="ml-4">
+                        <p class="text-xs font-bold text-slate-400 mb-1 tracking-wider">HARI INI</p>
+                        <h3 class="font-bold text-lg">Kenalan sama FikzDEV </h3>
+                        <p class="text-slate-500 text-sm mt-1">Tanya soal kapan aja, dibantu instan</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item flex mb-8">
+                    <div class="w-8 flex justify-center mt-1"><div class="timeline-dot"></div></div>
+                    <div class="ml-4">
+                        <p class="text-xs font-bold text-slate-400 mb-1 tracking-wider">3 HARI</p>
+                        <h3 class="font-bold text-lg">Belajar makin terarah </h3>
+                        <p class="text-slate-500 text-sm mt-1">Tau harus fokus di mana</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item flex mb-8">
+                    <div class="w-8 flex justify-center mt-1"><div class="timeline-dot active" style="opacity: 0.5;"></div></div>
+                    <div class="ml-4">
+                        <p class="text-xs font-bold text-rose-500 mb-1 tracking-wider">13 HARI++</p>
+                        <h3 class="font-bold text-lg">Siap jadi Camaba PTN! </h3>
+                        <p class="text-slate-500 text-sm mt-1">siap tempur</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white via-white to-transparent">
+            <button onclick="goToDashboard()" class="w-full max-w-md mx-auto block bg-rose-500 text-white font-bold text-lg py-4 rounded-2xl hover:bg-rose-600 transition shadow-lg flex justify-center items-center">
+                 Lanjut 
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. SCREEN DASHBOARD (PRE-EXAM) -->
+    <div id="screen-dashboard" class="fixed inset-0 bg-slate-50 z-20 flex flex-col hidden-screen overflow-y-auto">
+        <div class="bg-navy text-white p-4 shadow-md">
+            <div class="max-w-4xl mx-auto font-bold text-lg flex items-center justify-between">
+                <span>Try Out UTBK 2026</span>
+                <span class="text-sm font-normal bg-blue-800 px-3 py-1 rounded-full">Portal CBT</span>
+            </div>
+        </div>
+        <div class="flex-1 max-w-4xl mx-auto w-full p-4 mt-8">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center">
+                <h1 class="text-2xl font-bold text-navy mb-4">Subtes: Penalaran Umum (Premis)</h1>
+                <p class="text-slate-600 mb-8 max-w-2xl mx-auto">
+                    Ujian ini terdiri dari 30 soal penalaran logis dan analitis. Waktu pengerjaan adalah 30 Menit. Sistem akan menyimpan jawaban sementara Anda. Jika waktu habis, ujian akan otomatis diselesaikan.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-left">
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Jumlah Soal</p>
+                        <p class="text-lg font-bold text-navy">30 Butir</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Waktu</p>
+                        <p class="text-lg font-bold text-navy">30 Menit</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Sistem Penilaian</p>
+                        <p class="text-lg font-bold text-navy">Simulasi IRT</p>
+                    </div>
+                </div>
+
+                <div id="resume-alert" class="hidden-screen mb-6 bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded relative text-sm text-left">
+                    <strong class="font-bold">Info:</strong> Terdapat sesi ujian yang belum selesai. Anda bisa melanjutkannya.
+                </div>
+
+                <button onclick="startExam()" class="bg-navy text-white px-10 py-3 rounded-lg font-bold text-lg hover:bg-blue-900 transition shadow-md w-full md:w-auto">
+                    MULAI UJIAN SEKARANG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. SCREEN EXAM CBT -->
+    <div id="screen-exam" class="h-full flex flex-col hidden-screen bg-slate-100">
+        <!-- Sticky Header -->
+        <header class="bg-navy text-white shadow-md z-10 sticky top-0 shrink-0">
+            <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex flex-col md:flex-row md:items-center md:space-x-4">
+                    <span class="font-bold text-lg hidden md:inline">SNPMB Simulasi CBT</span>
+                    <span class="bg-blue-800 text-xs px-2 py-1 rounded md:ml-4">Penalaran Umum</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="text-right hidden md:block">
+                        <p class="text-xs text-blue-200">Peserta</p>
+                        <p class="font-semibold text-sm">Anonim (Calon Mahasiswa)</p>
+                    </div>
+                    <div class="bg-white text-navy px-4 py-1.5 rounded font-bold text-lg shadow flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="timer-display">30:00</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col md:flex-row overflow-hidden max-w-7xl mx-auto w-full">
+            
+            <!-- Left: Question Area -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 flex flex-col">
+                <div class="bg-white rounded-lg shadow-sm border border-slate-200 flex-1 flex flex-col">
+                    <div class="border-b border-slate-100 p-4 bg-slate-50 rounded-t-lg flex justify-between items-center shrink-0">
+                        <h2 class="font-bold text-lg text-slate-800">SOAL NO. <span id="q-number" class="text-navy text-xl">1</span></h2>
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tipe: Pilihan Ganda</span>
+                    </div>
+                    
+                    <div class="p-6 flex-1 overflow-y-auto">
+                        <div id="q-text" class="text-base text-slate-700 leading-relaxed mb-8 font-medium">
+                            <!-- Question Text -->
+                        </div>
+                        
+                        <div class="space-y-3" id="options-container">
+                            <!-- Options Injected Here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Footer Controls -->
+                    <div class="border-t border-slate-200 p-4 bg-slate-50 flex items-center justify-between rounded-b-lg shrink-0">
+                        <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2 border border-slate-300 rounded text-slate-600 hover:bg-slate-100 font-medium text-sm flex items-center disabled:opacity-50">
+                            <span class="mr-2"></span> Sebelumnya
+                        </button>
+                        
+                        <label class="flex items-center space-x-2 cursor-pointer bg-yellow-100 px-4 py-2 rounded border border-yellow-300 hover:bg-yellow-200 transition text-yellow-800 text-sm font-semibold">
+                            <input type="checkbox" id="check-ragu" onchange="toggleRagu()" class="w-4 h-4 text-yellow-600 rounded">
+                            <span>RAGU-RAGU</span>
+                        </label>
+
+                        <button onclick="nextQuestion()" id="btn-next" class="px-4 py-2 bg-navy text-white rounded hover:bg-blue-900 font-medium text-sm flex items-center transition">
+                            Berikutnya <span class="ml-2"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Navigation Grid -->
+            <div class="w-full md:w-80 border-l border-slate-200 bg-white flex flex-col shrink-0 h-48 md:h-auto border-t md:border-t-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] md:shadow-none z-20 relative">
+                <div class="md:hidden bg-slate-200 h-1 w-12 mx-auto rounded-full mt-2 mb-1"></div>
+                
+                <div class="p-4 border-b border-slate-100 flex justify-between items-center shrink-0 hidden md:flex">
+                    <h3 class="font-bold text-slate-700">Navigasi Soal</h3>
+                </div>
+                
+                <div class="p-4 flex-1 overflow-y-auto">
+                    <div id="grid-container" class="grid grid-cols-5 gap-2">
+                        <!-- Grid injected here -->
+                    </div>
+                </div>
+                
+                <div class="p-4 border-t border-slate-100 shrink-0 bg-slate-50">
+                    <div class="flex items-center space-x-3 text-xs mb-4 flex-wrap gap-y-2">
+                        <div class="flex items-center"><div class="w-3 h-3 bg-green-500 rounded-sm mr-1"></div> Dijawab</div>
+                        <div class="flex items-center"><div class="w-3 h-3 bg-yellow-400 rounded-sm mr-1"></div> Ragu-ragu</div>
+                        <div class="flex items-center"><div class="w-3 h-3 bg-slate-200 border border-slate-300 rounded-sm mr-1"></div> Belum</div>
+                    </div>
+                    <button onclick="finishExamPrompt()" class="w-full bg-rose-500 text-white py-2 rounded font-bold hover:bg-rose-600 transition shadow">SELESAI UJIAN</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 5. SCREEN RESULT -->
+    <div id="screen-result" class="fixed inset-0 bg-slate-100 z-50 flex flex-col items-center justify-center hidden-screen overflow-y-auto p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-lg w-full text-center border border-slate-200 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-navy"></div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Simulasi Selesai!</h2>
+            <p class="text-slate-500 mb-6">Berikut adalah hasil analisis pengerjaan Anda.</p>
+            
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-6 mb-6">
+                <p class="text-sm font-bold text-blue-800 uppercase tracking-wide mb-1">Skor Akhir (IRT Simulasi)</p>
+                <div class="text-5xl font-black text-navy mb-2" id="res-score">0.00</div>
+                <p class="text-xs text-blue-600">Skala Penilaian: 0 - 1000</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                    <p class="text-slate-500 text-sm mb-1">Benar / Salah</p>
+                    <p class="text-xl font-bold text-slate-700"><span id="res-correct" class="text-green-600">0</span> / <span id="res-wrong" class="text-rose-500">0</span></p>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                    <p class="text-slate-500 text-sm mb-1">Waktu Dihabiskan</p>
+                    <p class="text-xl font-bold text-slate-700" id="res-time">00:00</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="startReview()" class="w-full bg-navy text-white py-3 rounded-xl font-bold hover:bg-blue-900 transition shadow-md">
+                    Lihat Pembahasan
+                </button>
+                <button onclick="resetApp()" class="w-full bg-white text-navy border-2 border-navy py-3 rounded-xl font-bold hover:bg-slate-50 transition">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. SCREEN REVIEW -->
+    <div id="screen-review" class="fixed inset-0 bg-slate-100 z-50 flex flex-col hidden-screen">
+        <header class="bg-navy text-white p-4 shadow-md shrink-0">
+            <div class="max-w-4xl mx-auto flex justify-between items-center">
+                <h1 class="font-bold text-lg">Review Pembahasan</h1>
+                <button onclick="closeReview()" class="bg-white text-navy px-4 py-1.5 rounded font-bold text-sm hover:bg-slate-100">Tutup Review</button>
+            </div>
+        </header>
+        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+            <div class="max-w-4xl mx-auto space-y-6" id="review-container">
+                <!-- Review Items Injected Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Konfirmasi -->
+    <div id="modal-confirm" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl transform scale-100">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Selesaikan Ujian?</h3>
+            <p class="text-slate-600 mb-6 text-sm">Pastikan semua soal telah terjawab. Waktu yang tersisa tidak dapat digunakan kembali.</p>
+            <div class="flex space-x-3">
+                <button onclick="closeModal()" class="flex-1 py-2 rounded bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200">Batal</button>
+                <button onclick="executeFinishExam()" class="flex-1 py-2 rounded bg-rose-500 text-white font-semibold hover:bg-rose-600 shadow">Ya, Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KODE JAVASCRIPT UTAMA -->
+    <script>
+        // --- DATA BANK SOAL ---
+        const dbSoal = [
+            {
+                q: "Premis 1: Jika hari ini hujan, maka jalanan macet.<br>Premis 2: Jalanan tidak macet.<br>Kesimpulan yang paling tepat adalah...",
+                opts: ["A. Hari ini tidak hujan", "B. Hari ini hujan", "C. Jalanan sepi", "D. Hujan menyebabkan jalanan lancar", "E. Tidak ada kesimpulan yang benar"],
+                ans: 0, weight: 15.5, exp: "Menggunakan logika Modus Tollens: Jika P maka Q. Tidak Q. Kesimpulan: Tidak P. (Jalanan tidak macet -> Hari ini tidak hujan)."
+            },
+            {
+                q: "Semua peserta UTBK 2026 harus membawa kartu ujian. Sebagian peserta UTBK 2026 memakai kemeja putih. Kesimpulan yang paling tepat adalah...",
+                opts: ["A. Semua yang memakai kemeja putih membawa kartu ujian", "B. Sebagian peserta yang memakai kemeja putih membawa kartu ujian", "C. Semua peserta membawa kemeja putih", "D. Sebagian peserta tidak membawa kartu ujian", "E. Peserta berkemeja putih tidak membawa kartu ujian"],
+                ans: 1, weight: 22.1, exp: "Silogisme kategorial: Irisan dari 'Semua peserta membawa kartu' dan 'Sebagian berkemeja putih' adalah ada sebagian peserta yang kondisinya memenuhi keduanya (berkemeja putih DAN membawa kartu)."
+            },
+            {
+                q: "Jika investasi pendidikan meningkat, maka kualitas SDM akan membaik. Jika kualitas SDM membaik, maka pertumbuhan ekonomi negara akan naik pesat. Pernyataan yang paling benar jika investasi pendidikan tidak meningkat adalah...",
+                opts: ["A. Pertumbuhan ekonomi negara tidak naik pesat", "B. Kualitas SDM memburuk", "C. Pertumbuhan ekonomi negara belum tentu tidak naik pesat", "D. Investasi pendidikan tidak penting", "E. Negara mengalami krisis ekonomi"],
+                ans: 2, weight: 28.4, exp: "Kesalahan logika 'Denying the Antecedent' (P->Q. Tidak P -> Tidak Q) adalah invalid. Jika investasi tidak naik, pertumbuhan ekonomi BISA SAJA tetap naik karena faktor lain. Jadi 'belum tentu tidak naik'."
+            },
+            {
+                q: "Tak satu pun mahasiswa kedokteran yang malas belajar. Beberapa orang yang malas belajar adalah pemain game online. Kesimpulan yang paling tepat...",
+                opts: ["A. Semua pemain game online malas belajar", "B. Tak satu pun pemain game online adalah mahasiswa kedokteran", "C. Beberapa pemain game online bukan mahasiswa kedokteran", "D. Semua mahasiswa kedokteran bermain game online", "E. Beberapa mahasiswa kedokteran malas belajar"],
+                ans: 2, weight: 26.8, exp: "Karena 'beberapa pemain game malas' dan 'tidak ada mahasiswa kedokteran yang malas', maka sebagian pemain game (yang malas itu) dipastikan BUKAN mahasiswa kedokteran."
+            },
+            {
+                q: "Andi, Budi, Caca, dan Dedi mengantre di kasir. Budi berada tepat di belakang Andi. Caca tidak berada paling depan maupun paling belakang. Jika Dedi berada di urutan terakhir, maka di urutan berapakah Caca?",
+                opts: ["A. Pertama", "B. Kedua", "C. Ketiga", "D. Keempat", "E. Tidak dapat ditentukan"],
+                ans: 2, weight: 20.2, exp: "Urutan: 1. Andi, 2. Budi (karena Budi tepat di belakang Andi dan Dedi terakhir). 4. Dedi. Maka Caca ada di posisi ke-3."
+            },
+            {
+                q: "Pernyataan 1: Harga bahan bakar minyak naik.<br>Pernyataan 2: Tarif angkutan umum melonjak drastis.<br>Hubungan yang paling tepat antara kedua pernyataan di atas adalah...",
+                opts: ["A. Pernyataan 1 adalah penyebab dan pernyataan 2 adalah akibat.", "B. Pernyataan 2 adalah penyebab dan pernyataan 1 adalah akibat.", "C. Keduanya adalah penyebab dari suatu akibat yang sama.", "D. Keduanya adalah akibat dari suatu penyebab yang sama.", "E. Tidak ada hubungan sebab-akibat."],
+                ans: 0, weight: 18.0, exp: "Secara logis dan umum, kenaikan BBM (biaya operasional) merupakan penyebab langsung naiknya tarif angkutan (akibat)."
+            },
+            {
+                q: "Setiap pagi, Fikri selalu minum kopi atau teh. Pagi ini, Fikri tidak minum teh. Kesimpulan yang paling benar adalah...",
+                opts: ["A. Fikri minum air putih", "B. Fikri minum kopi", "C. Fikri tidak minum apa-apa", "D. Fikri minum kopi dan teh", "E. Fikri sakit"],
+                ans: 1, weight: 14.5, exp: "Silogisme disjungtif: P ATAU Q. Tidak Q. Maka P. (Fikri minum kopi)."
+            },
+            {
+                q: "Sebuah perusahaan memiliki aturan: 'Hanya karyawan dengan masa kerja di atas 5 tahun ATAU memiliki sertifikat profesional yang dapat naik jabatan'. Rina baru bekerja 3 tahun namun memiliki sertifikat profesional. Kesimpulan:",
+                opts: ["A. Rina tidak dapat naik jabatan", "B. Rina mungkin naik jabatan tahun depan", "C. Rina dapat naik jabatan", "D. Aturan perusahaan harus diubah", "E. Rina harus menunggu 2 tahun lagi"],
+                ans: 2, weight: 19.3, exp: "Logika 'ATAU' (Disjungsi Inklusif). Karena satu syarat (sertifikat) terpenuhi (True), maka keseluruhan kondisi menjadi True. Rina dapat naik jabatan."
+            },
+            {
+                q: "Semua bunga di taman X berwarna merah. Sebagian bunga yang berbau harum ada di taman X. Kesimpulan:",
+                opts: ["A. Semua bunga yang berbau harum berwarna merah", "B. Sebagian bunga yang berbau harum berwarna merah", "C. Semua bunga di taman X berbau harum", "D. Tidak ada bunga harum yang berwarna merah", "E. Sebagian bunga berwarna merah tidak harum"],
+                ans: 1, weight: 21.0, exp: "Sebagian bunga harum ada di taman X. Karena SEMUA bunga di taman X merah, maka bunga harum yang ada di taman X itu pasti berwarna merah. Jadi, sebagian bunga harum berwarna merah."
+            },
+            {
+                q: "Angka berikutnya dari deret: 2, 6, 12, 20, 30, ...",
+                opts: ["A. 40", "B. 42", "C. 44", "D. 48", "E. 50"],
+                ans: 1, weight: 25.4, exp: "Pola selisih: +4, +6, +8, +10. Selisih berikutnya adalah +12. 30 + 12 = 42. Bisa juga n(n+1) -> 1*2, 2*3, 3*4, 4*5, 5*6, 6*7=42."
+            },
+            // Menghasilkan 20 soal tambahan dengan pola dan bobot bervariasi untuk melengkapi 30 soal.
+            ...Array.from({length: 20}).map((_, i) => {
+                const types = [
+                    {
+                        q: `Jika nilai ujian matematika Raka di atas 80, ia dibelikan laptop. Hari ini Raka dibelikan laptop. Kesimpulan yang paling tepat (Variasi ${i+1}):`,
+                        opts: ["A. Nilai Raka di atas 80", "B. Nilai Raka di bawah 80", "C. Raka lulus ujian", "D. Tidak dapat disimpulkan secara pasti", "E. Laptop Raka mahal"],
+                        ans: 3, weight: 27.5, exp: "Fallacy 'Affirming the Consequent'. P->Q. Diketahui Q. Kita tidak bisa memastikan P (bisa saja dibelikan laptop karena hal lain). Tidak dapat disimpulkan."
+                    },
+                    {
+                        q: `Tidak ada pekerja pabrik A yang bermalas-malasan. Sebagian warga Desa X adalah pekerja pabrik A. Kesimpulan (Variasi ${i+1}):`,
+                        opts: ["A. Semua warga Desa X rajin", "B. Sebagian warga Desa X tidak bermalas-malasan", "C. Sebagian pekerja pabrik A bermalas-malasan", "D. Semua yang bermalas-malasan adalah warga Desa X", "E. Tidak ada kesimpulan"],
+                        ans: 1, weight: 23.2, exp: "Sebagian warga Desa X bekerja di pabrik A. Pekerja pabrik A tidak malas. Berarti sebagian warga Desa X (yang kerja di sana) tidak bermalas-malasan."
+                    },
+                    {
+                        q: `Sebuah kata sandi terdiri dari 5 huruf berbeda. Huruf pertama bukan huruf vokal. Huruf terakhir adalah 'Z'. Berapa banyak kemungkinan... (Pola Logika ${i+1})`,
+                        opts: ["A. Permutasi kompleks", "B. Membutuhkan data tambahan", "C. Lebih dari 1000", "D. Kurang dari 500", "E. Hanya 1"],
+                        ans: 2, weight: 29.1, exp: "Hanya soal logika pola. 21 konsonan (huruf pertama) x 24 x 23 x 22 x 1 (huruf terakhir 'Z'). Hasilnya sangat besar (lebih dari 1000)."
+                    }
+                ];
+                return types[i % 3];
+            })
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentScreen = 'start';
+        let currentQ = 0;
+        let answers = new Array(30).fill(null);
+        let doubtful = new Array(30).fill(false);
+        let timeLeft = 30 * 60; // 30 Menit
+        let timerInterval = null;
+
+        // --- AUDIO ELEMENTS ---
+        const sfxMahasiswa = document.getElementById('audio-mahasiswa');
+        const sfxIntro = document.getElementById('audio-intro');
+        const sfxBgm = document.getElementById('audio-bgm');
+
+        // --- INITIALIZATION ---
+        function startApp() {
+            // Unlock audio on first user interaction
+            sfxMahasiswa.volume = 0.8;
+            sfxIntro.volume = 0.5;
+            sfxBgm.volume = 0.3;
+
+            sfxMahasiswa.play().then(() => {
+                sfxMahasiswa.pause();
+                sfxMahasiswa.currentTime = 0;
+            }).catch(e => console.log("Audio unlock failed"));
+
+            // Go to Login Screen
+            switchScreen('screen-login');
+            
+            // Play "Mahasiswa" sound effect
+            setTimeout(() => {
+                sfxMahasiswa.play().catch(e => console.log(e));
+            }, 500);
+
+            // Auto transition to Journey (Diperpanjang agar animasi intro bisa dinikmati)
+            setTimeout(() => {
+                switchScreen('screen-journey');
+            }, 5500);
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('body > div[id^="screen-"]').forEach(el => el.classList.add('hidden-screen'));
+            document.getElementById(screenId).classList.remove('hidden-screen');
+            currentScreen = screenId;
+        }
+
+        function goToDashboard() {
+            switchScreen('screen-dashboard');
+            
+            sfxBgm.pause();
+            sfxIntro.currentTime = 0;
+            sfxIntro.play().catch(e => console.log("Intro audio play failed", e));
+
+            const savedState = localStorage.getItem('utbk2026_state');
+            if (savedState) {
+                try {
+                    const state = JSON.parse(savedState);
+                    if (state.timeLeft > 0 && state.timeLeft < 1800) {
+                        document.getElementById('resume-alert').classList.remove('hidden-screen');
+                        answers = state.answers;
+                        doubtful = state.doubtful;
+                        timeLeft = state.timeLeft;
+                        currentQ = state.currentQ;
+                    }
+                } catch(e) {}
+            }
+        }
+
+        function startExam() {
+            sfxIntro.pause();
+            sfxBgm.currentTime = 0;
+            sfxBgm.play().catch(e => console.log("BGM audio play failed", e));
+
+            switchScreen('screen-exam');
+            renderGrid();
+            renderQuestion(currentQ);
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            updateTimerDisplay();
+        }
+
+        // --- EXAM LOGIC ---
+        function renderQuestion(idx) {
+            currentQ = idx;
+            document.getElementById('q-number').innerText = idx + 1;
+            document.getElementById('q-text').innerHTML = dbSoal[idx].q;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            dbSoal[idx].opts.forEach((optText, i) => {
+                const isChecked = answers[idx] === i ? 'checked' : '';
+                const html = `
+                    <div class="relative">
+                        <input type="radio" name="opt_q" id="opt_${i}" value="${i}" class="peer hidden option-radio" onchange="selectAnswer(${i})" ${isChecked}>
+                        <label for="opt_${i}" class="option-label flex p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 items-start w-full">
+                            <span class="option-letter w-7 h-7 flex-shrink-0 flex justify-center items-center rounded-full border border-slate-300 text-sm font-bold mr-3 mt-0.5 text-slate-600 transition-colors">
+                                ${letters[i]}
+                            </span>
+                            <span class="text-sm font-medium text-slate-700 leading-relaxed pt-1">
+                                ${optText.substring(3)}
+                            </span>
+                        </label>
+                    </div>
+                `;
+                optsContainer.insertAdjacentHTML('beforeend', html);
+            });
+
+            document.getElementById('check-ragu').checked = doubtful[idx];
+            
+            document.getElementById('btn-prev').disabled = idx === 0;
+            
+            if (idx === dbSoal.length - 1) {
+                document.getElementById('btn-next').innerHTML = 'Selesai <span class="ml-2"></span>';
+                document.getElementById('btn-next').classList.replace('bg-navy', 'bg-green-600');
+                document.getElementById('btn-next').classList.replace('hover:bg-blue-900', 'hover:bg-green-700');
+            } else {
+                document.getElementById('btn-next').innerHTML = 'Berikutnya <span class="ml-2"></span>';
+                document.getElementById('btn-next').classList.replace('bg-green-600', 'bg-navy');
+                document.getElementById('btn-next').classList.replace('hover:bg-green-700', 'hover:bg-blue-900');
+            }
+
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const gridContainer = document.getElementById('grid-container');
+            gridContainer.innerHTML = '';
+            
+            for (let i = 0; i < dbSoal.length; i++) {
+                let btnClass = "h-10 w-full flex items-center justify-center rounded font-semibold text-sm border transition-all cursor-pointer ";
+                
+                if (currentQ === i) btnClass += "ring-2 ring-offset-2 ring-navy "; 
+                
+                if (doubtful[i]) btnClass += "bg-yellow-400 text-yellow-900 border-yellow-500";
+                else if (answers[i] !== null) btnClass += "bg-green-500 text-white border-green-600";
+                else btnClass += "bg-white text-slate-600 border-slate-300 hover:bg-slate-100";
+
+                gridContainer.insertAdjacentHTML('beforeend', `<button onclick="renderQuestion(${i})" class="${btnClass}">${i + 1}</button>`);
+            }
+        }
+
+        function selectAnswer(val) {
+            answers[currentQ] = val;
+            saveState();
+            renderGrid();
+        }
+
+        function toggleRagu() {
+            doubtful[currentQ] = document.getElementById('check-ragu').checked;
+            saveState();
+            renderGrid();
+        }
+
+        function nextQuestion() {
+            if (currentQ < dbSoal.length - 1) renderQuestion(currentQ + 1);
+            else finishExamPrompt();
+        }
+
+        function prevQuestion() {
+            if (currentQ > 0) renderQuestion(currentQ - 1);
+        }
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                executeFinishExam();
+                return;
+            }
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft % 5 === 0) saveState();
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${m}:${s}`;
+            
+            if(timeLeft < 300) {
+                document.getElementById('timer-display').parentElement.classList.add('text-rose-500');
+                document.getElementById('timer-display').parentElement.classList.remove('text-navy');
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('utbk2026_state', JSON.stringify({ answers, doubtful, timeLeft, currentQ }));
+        }
+
+        // --- FINISH EXAM & IRT SCORING ---
+        function finishExamPrompt() {
+            document.getElementById('modal-confirm').classList.remove('hidden-screen');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-confirm').classList.add('hidden-screen');
+        }
+
+        function executeFinishExam() {
+            closeModal();
+            clearInterval(timerInterval);
+            sfxBgm.pause();
+            localStorage.removeItem('utbk2026_state');
+            
+            let correctCount = 0;
+            let sumWeights = 0;
+            answers.forEach((ans, idx) => {
+                if (ans === dbSoal[idx].ans) {
+                    correctCount++;
+                    sumWeights += dbSoal[idx].weight;
+                }
+            });
+
+            const totalMaxWeight = dbSoal.reduce((sum, item) => sum + item.weight, 0);
+            const extraScore = (sumWeights / totalMaxWeight) * 750;
+            const finalScore = 250 + extraScore;
+
+            const timeSpentSec = (30 * 60) - Math.max(0, timeLeft);
+            const m = Math.floor(timeSpentSec / 60);
+            const s = timeSpentSec % 60;
+
+            document.getElementById('res-score').innerText = finalScore.toFixed(2);
+            document.getElementById('res-correct').innerText = correctCount;
+            document.getElementById('res-wrong').innerText = dbSoal.length - correctCount;
+            document.getElementById('res-time').innerText = `${m}m ${s}s`;
+
+            switchScreen('screen-result');
+        }
+
+        // --- REVIEW PEMBAHASAN ---
+        function startReview() {
+            switchScreen('screen-review');
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            dbSoal.forEach((soal, idx) => {
+                const userAns = answers[idx];
+                const isCorrect = userAns === soal.ans;
+                const statusHtml = isCorrect 
+                    ? `<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Benar</span>`
+                    : (userAns === null 
+                        ? `<span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-bold uppercase">Kosong</span>` 
+                        : `<span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Salah</span>`);
+
+                const html = `
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                            <span class="font-bold text-navy">Soal No. ${idx + 1}</span>
+                            ${statusHtml}
+                        </div>
+                        <div class="p-6">
+                            <p class="text-slate-700 font-medium mb-4">${soal.q}</p>
+                            <div class="space-y-2 mb-6">
+                                ${soal.opts.map((opt, i) => {
+                                    let cls = "text-sm p-2 rounded border ";
+                                    if(i === soal.ans) cls += "bg-green-50 border-green-200 text-green-800 font-semibold";
+                                    else if(i === userAns) cls += "bg-rose-50 border-rose-200 text-rose-800 line-through";
+                                    else cls += "border-transparent text-slate-500";
+                                    return `<div class="${cls}">${opt}</div>`;
+                                }).join('')}
+                            </div>
+                            <div class="bg-blue-50 border-l-4 border-navy p-4 rounded-r-lg">
+                                <p class="text-xs font-bold text-navy uppercase mb-1">Pembahasan</p>
+                                <p class="text-sm text-slate-700 leading-relaxed">${soal.exp}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function closeReview() {
+            switchScreen('screen-result');
+        }
+
+        function resetApp() {
+            answers.fill(null);
+            doubtful.fill(false);
+            timeLeft = 30 * 60;
+            currentQ = 0;
+            document.getElementById('resume-alert').classList.add('hidden-screen');
+            switchScreen('screen-dashboard');
+        }
+
+    </script>
+</body>
+</html>
